@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122a25">
+  <title>TinyTLS — Cyber Lab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17231f;
+      --muted: #78827b;
+      --paper: #f4f5ef;
+      --card: #fffefa;
+      --line: #e7e9e1;
+      --forest: #15362d;
+      --forest-2: #1d493b;
+      --lime: #c7ef69;
+      --mint: #e4f2dc;
+      --orange: #e99860;
+      --red: #d76555;
+      --shadow: 0 18px 48px rgba(34, 52, 43, .07);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; padding: 27px 19px;
+      display: flex; flex-direction: column; background: var(--forest); color: #f5f7ef;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 29px; }
+    .brand-mark {
+      display: grid; width: 39px; height: 39px; place-items: center;
+      border-radius: 12px; color: var(--forest); background: var(--lime);
+    }
+    .brand-mark svg { width: 24px; height: 24px; }
+    .brand-name { font-size: 15px; font-weight: 750; letter-spacing: -.3px; }
+    .brand-caption { color: #aab9ae; font-size: 11px; }
+    .side-label { margin: 9px 10px 10px; color: #8ea297; font-size: 10px; font-weight: 750; letter-spacing: 1.4px; text-transform: uppercase; }
+    .nav { display: grid; gap: 5px; }
+    .nav-button {
+      display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 11px;
+      border: 0; border-radius: 9px; color: #c9d4cd; background: transparent;
+      text-align: left; cursor: pointer; transition: background .18s, color .18s;
+    }
+    .nav-button svg { width: 17px; height: 17px; flex: none; }
+    .nav-button:hover, .nav-button.active { color: #fff; background: #ffffff16; }
+    .nav-button.active { box-shadow: inset 3px 0 var(--lime); }
+    .side-spacer { flex: 1; }
+    .local-card { padding: 13px; border: 1px solid #ffffff20; border-radius: 12px; background: #ffffff08; }
+    .local-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+    .local-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px #c7ef6922; }
+    .local-copy { margin: 7px 0 0 16px; color: #b7c5bd; font-size: 11px; line-height: 1.5; }
+    .side-foot { padding: 14px 8px 0; color: #8ea297; font-size: 10px; }
+
+    main { min-width: 0; padding: 27px clamp(20px, 4vw, 58px) 52px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb strong { color: var(--ink); font-weight: 650; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #dfe5d6; border-radius: 100px; background: #fbfcf7; color: #536a4a; font-size: 11px; font-weight: 700; }
+    .status-pill .local-dot { width: 7px; height: 7px; }
+    .avatar { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: #dce8d1; color: #345241; font-size: 11px; font-weight: 800; }
+    .welcome { margin-bottom: 19px; }
+    .eyebrow { color: #688073; font-size: 10px; font-weight: 800; letter-spacing: 1.45px; text-transform: uppercase; }
+    h1 { margin: 7px 0 5px; font-size: clamp(26px, 3vw, 38px); line-height: 1.16; letter-spacing: -1.5px; }
+    .welcome p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .hero {
+      position: relative; overflow: hidden; min-height: 276px; margin: 23px 0 22px;
+      display: grid; grid-template-columns: minmax(250px, .82fr) minmax(390px, 1.18fr);
+      border-radius: 17px; background:
+        radial-gradient(ellipse at 80% 52%, #2c695127, transparent 47%),
+        linear-gradient(115deg, #15362d, #1a4035 66%, #1b493a);
+      color: #f5f6ef; box-shadow: var(--shadow);
+    }
+    .hero-copy { position: relative; z-index: 1; padding: 30px 0 27px 31px; align-self: center; }
+    .hero-tag { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border: 1px solid #d5f09850; border-radius: 50px; color: #d8f39b; font-size: 10px; font-weight: 700; }
+    .hero-tag span { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
+    .hero h2 { max-width: 370px; margin: 14px 0 9px; font-size: clamp(22px, 2.5vw, 29px); line-height: 1.2; letter-spacing: -.7px; }
+    .hero-copy p { max-width: 365px; margin: 0; color: #c0d0c4; font-size: 12px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+    .primary-button, .ghost-button, .run-button, .filter-button, .icon-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 0; cursor: pointer; transition: transform .16s, background .16s, box-shadow .16s;
+    }
+    .primary-button { padding: 10px 13px; border-radius: 8px; background: var(--lime); color: #203328; font-size: 11px; font-weight: 800; }
+    .primary-button:hover, .run-button:hover { transform: translateY(-1px); box-shadow: 0 6px 16px #0f251b20; }
+    .primary-button svg, .ghost-button svg, .run-button svg { width: 14px; height: 14px; }
+    .ghost-button { padding: 9px 11px; border: 1px solid #ffffff34; border-radius: 8px; background: #ffffff0a; color: #edf2e8; font-size: 11px; font-weight: 650; }
+    .ghost-button:hover { background: #ffffff18; }
+    .network { width: 100%; height: 100%; min-height: 265px; padding: 15px 16px 14px 0; }
+    .network svg { display: block; width: 100%; height: 100%; min-height: 250px; overflow: visible; }
+    .wire { fill: none; stroke: #8ebba0; stroke-width: 1.5; stroke-dasharray: 4 6; opacity: .7; }
+    .wire-glow { fill: none; stroke: #c7ef69; stroke-width: 2; stroke-dasharray: 2 24; stroke-linecap: round; animation: travel 2.2s linear infinite; }
+    .wire-glow.reverse { animation-direction: reverse; animation-duration: 2.8s; }
+    .node { fill: #204d3d; stroke: #91b79a; stroke-width: 1.2; }
+    .node-core { fill: #c7ef69; }
+    .node-card { fill: #173a30; stroke: #7d9e89; stroke-width: 1; }
+    .node-label { fill: #edf3e6; font: 700 11px Inter, system-ui, sans-serif; }
+    .node-caption { fill: #a9c1ae; font: 9px Inter, system-ui, sans-serif; }
+    .svg-icon { fill: none; stroke: #d7edaa; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .diagram-chip { fill: #204938; stroke: #c7ef6970; stroke-width: 1; }
+    .diagram-chip-text { fill: #d9efaa; font: 700 8px Inter, system-ui, sans-serif; letter-spacing: .3px; }
+    @keyframes travel { to { stroke-dashoffset: -52; } }
+
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 26px 0 13px; }
+    .section-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.35px; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .text-link { padding: 0; border: 0; background: none; color: #477457; font-size: 11px; font-weight: 750; cursor: pointer; }
+    .text-link:hover { text-decoration: underline; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 25px; }
+    .stat-card { display: flex; align-items: center; gap: 12px; min-height: 73px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .stat-icon { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 10px; background: var(--mint); color: #3e7452; }
+    .stat-icon svg { width: 17px; height: 17px; }
+    .stat-value { font-size: 18px; font-weight: 780; letter-spacing: -.6px; line-height: 1.1; }
+    .stat-label { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .section-head-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 12px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-button { padding: 6px 10px; border: 1px solid transparent; border-radius: 100px; background: transparent; color: #68756c; font-size: 10px; font-weight: 700; }
+    .filter-button:hover { background: #e9ece4; }
+    .filter-button.active { border-color: #d8e6ce; background: #e9f2df; color: #3c6746; }
+    .suite-button { padding: 8px 11px; border: 1px solid #cee0c3; border-radius: 8px; background: #f7fbf3; color: #3f6946; font-size: 10px; font-weight: 800; }
+    .suite-button:hover { background: #ebf4e3; }
+    .jobs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .job-card { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transition: transform .17s, box-shadow .17s, border-color .17s; }
+    .job-card:hover { transform: translateY(-2px); border-color: #d4dfcb; box-shadow: 0 10px 24px #26392b0c; }
+    .job-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .job-symbol { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 9px; background: #eff3e8; color: #4b7452; }
+    .job-symbol svg { width: 16px; height: 16px; }
+    .job-status { color: #98a199; font-size: 10px; }
+    .job-status.pass { color: #428250; font-weight: 750; }
+    .job-status.fail { color: var(--red); font-weight: 750; }
+    .job-card h3 { margin: 12px 0 5px; font-size: 13px; letter-spacing: -.15px; }
+    .job-card p { min-height: 34px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .concept { display: inline-flex; margin-top: 11px; padding: 4px 7px; border-radius: 5px; background: #f0f3eb; color: #65756a; font-size: 9px; font-weight: 700; }
+    .job-bottom { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-top: 14px; padding-top: 11px; border-top: 1px solid #eff0ea; }
+    .category-label { color: #879087; font-size: 9px; }
+    .run-button { padding: 7px 9px; border-radius: 7px; background: #eaf3e3; color: #3b6647; font-size: 10px; font-weight: 800; }
+    .run-button:disabled, .suite-button:disabled, .primary-button:disabled { cursor: wait; opacity: .6; transform: none; box-shadow: none; }
+
+    .console-card { overflow: hidden; margin-top: 23px; border: 1px solid #253b31; border-radius: 13px; background: #101a17; color: #d8e2d9; box-shadow: 0 10px 28px #15251c16; }
+    .console-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border-bottom: 1px solid #ffffff13; }
+    .console-title { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 750; }
+    .terminal-dots { display: flex; gap: 4px; }
+    .terminal-dots i { width: 7px; height: 7px; border-radius: 50%; background: #e89a70; }
+    .terminal-dots i:nth-child(2) { background: #e7cf73; }
+    .terminal-dots i:nth-child(3) { background: #8fca79; }
+    .console-actions { display: flex; align-items: center; gap: 9px; }
+    .console-status { color: #8fa498; font-size: 9px; }
+    .icon-button { padding: 4px 7px; border-radius: 5px; background: #ffffff0c; color: #b8c5bb; font-size: 9px; }
+    .icon-button:hover { background: #ffffff1a; }
+    .console-meta { padding: 9px 14px 0; color: #91a599; font: 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    pre {
+      min-height: 92px; max-height: 290px; overflow: auto; margin: 0; padding: 8px 14px 16px;
+      color: #d5e0d6; white-space: pre-wrap; overflow-wrap: anywhere;
+      font: 10px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    pre .placeholder { color: #809187; }
+    .notice { margin-top: 17px; padding: 11px 13px; border: 1px solid #eadfc9; border-radius: 9px; background: #fcf8ed; color: #7a6a4d; font-size: 10px; }
+    .notice strong { color: #5e5038; }
+    .footer { margin-top: 25px; color: #8b948b; font-size: 10px; text-align: center; }
+
+    @media (max-width: 1120px) {
+      .jobs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero { grid-template-columns: minmax(230px, .8fr) minmax(320px, 1.2fr); }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; padding: 14px 17px; }
+      .brand { padding: 0 3px 12px; }
+      .side-label, .side-spacer, .local-card, .side-foot { display: none; }
+      .nav { display: flex; overflow-x: auto; gap: 5px; }
+      .nav-button { width: auto; flex: none; padding: 8px 9px; font-size: 11px; }
+      main { padding: 19px 17px 35px; }
+      .topbar { margin-bottom: 22px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { padding: 23px 22px 4px; }
+      .network { min-height: 220px; padding: 0 9px 8px; }
+      .network svg { min-height: 205px; }
+      .stats { gap: 8px; }
+      .stat-card { min-height: 66px; padding: 10px; gap: 8px; }
+      .stat-icon { width: 31px; height: 31px; }
+      .jobs-grid { grid-template-columns: 1fr; }
+      .section-head-row { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 390px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .status-pill { font-size: 0; }
+      .status-pill .local-dot { margin: 0; }
+      .avatar { width: 31px; height: 31px; }
+      .hero-actions { gap: 6px; }
+      .primary-button, .ghost-button { padding: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.8 19 5.5v5.7c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V5.5l7-2.7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><div class="brand-name">TinyTLS Lab</div><div class="brand-caption">Crypto learning space</div></div>
+      </div>
+      <div class="side-label">Espace de travail</div>
+      <nav class="nav" aria-label="Navigation du laboratoire">
+        <button class="nav-button active" data-scroll="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>
+          Vue d'ensemble
+        </button>
+        <button class="nav-button" data-scroll="concepts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 3.5 7.5 12 12l8.5-4.5L12 3Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5"/></svg>
+          Tests & notions
+        </button>
+        <button class="nav-button" data-scroll="console">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>
+          Console de labo
+        </button>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="local-card">
+        <div class="local-title"><span class="local-dot"></span>Environnement isolé</div>
+        <p class="local-copy">Les tests et démonstrations s'exécutent sur cette machine, via loopback.</p>
+      </div>
+      <div class="side-foot">TinyTLS · laboratoire pédagogique · v1.0</div>
+    </aside>
+
+    <main id="overview">
+      <header class="topbar">
+        <div class="breadcrumb">Laboratoire <span aria-hidden="true">/</span> <strong>Vue d'ensemble</strong></div>
+        <div class="top-actions">
+          <div class="status-pill"><span class="local-dot"></span>Serveur local</div>
+          <div class="avatar" aria-label="TinyTLS">TL</div>
+        </div>
+      </header>
+
+      <section class="welcome">
+        <div class="eyebrow">Cryptographie avancée · Projet de groupe</div>
+        <h1>Bienvenue dans le lab.</h1>
+        <p>Comprendre le protocole. Tester les garanties. Observer les attaques.</p>
+      </section>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="hero-tag"><span></span>PARCOURS INTERACTIF</div>
+          <h2 id="hero-title">Le handshake, de bout en bout.</h2>
+          <p>Explorez l'échange de clés et l'authentification, puis lancez les tests et observez ce que voit un proxy.</p>
+          <div class="hero-actions">
+            <button class="primary-button" id="start-tests">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none"/></svg>
+              Lancer tous les tests
+            </button>
+            <button class="ghost-button" data-scroll="concepts">
+              Explorer les notions
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="network">
+          <svg viewBox="0 0 570 275" role="img" aria-labelledby="diagram-title diagram-desc">
+            <title id="diagram-title">Schéma du laboratoire TinyTLS</title>
+            <desc id="diagram-desc">Client et serveur échangent des clés et des données chiffrées; un proxy intermédiaire peut être détecté par la validation du certificat.</desc>
+            <defs>
+              <filter id="soft-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <linearGradient id="wire-fade" x1="0" x2="1"><stop offset="0" stop-color="#96b9a2" stop-opacity=".2"/><stop offset=".5" stop-color="#c7ef69" stop-opacity=".9"/><stop offset="1" stop-color="#96b9a2" stop-opacity=".2"/></linearGradient>
+            </defs>
+            <path class="wire" d="M100 121 C174 121 173 121 246 121 S344 121 425 121"/>
+            <path class="wire-glow" d="M100 121 C174 121 173 121 246 121 S344 121 425 121"/>
+            <path class="wire" d="M100 143 C178 205 343 205 425 143"/>
+            <path class="wire-glow reverse" d="M100 143 C178 205 343 205 425 143"/>
+            <circle cx="158" cy="121" r="3.3" fill="#c7ef69" filter="url(#soft-glow)"/>
+            <circle cx="366" cy="121" r="3.3" fill="#c7ef69" filter="url(#soft-glow)"/>
+            <circle cx="271" cy="190" r="3" fill="#a5df86" filter="url(#soft-glow)"/>
+
+            <g transform="translate(36 77)">
+              <rect class="node-card" x="0" y="0" width="124" height="94" rx="12"/>
+              <circle class="node" cx="62" cy="30" r="19"/>
+              <g class="svg-icon" transform="translate(49 18)">
+                <rect x="1" y="1" width="24" height="17" rx="2"/>
+                <path d="M8 23h10m-5-5v5M5 7h15m-15 4h9"/>
+              </g>
+              <text class="node-label" x="62" y="66" text-anchor="middle">CLIENT</text>
+              <text class="node-caption" x="62" y="80" text-anchor="middle">X25519 · aléa</text>
+            </g>
+            <g transform="translate(223 76)">
+              <rect class="node-card" x="0" y="0" width="126" height="96" rx="12" stroke="#d99d71"/>
+              <circle cx="63" cy="30" r="19" fill="#4a3e34" stroke="#d99d71"/>
+              <g class="svg-icon" transform="translate(51 18)" style="stroke:#f0bb83">
+                <path d="M13 1 3 14h8l-1 10 11-14h-8l1-9Z"/>
+              </g>
+              <text class="node-label" x="63" y="66" text-anchor="middle">PROXY MITM</text>
+              <text class="node-caption" x="63" y="81" text-anchor="middle">identité contrôlée</text>
+            </g>
+            <g transform="translate(408 77)">
+              <rect class="node-card" x="0" y="0" width="124" height="94" rx="12"/>
+              <circle class="node" cx="62" cy="30" r="19"/>
+              <g class="svg-icon" transform="translate(50 17)">
+                <rect x="2" y="2" width="23" height="27" rx="3"/>
+                <path d="M8 9h11m-11 5h11m-11 5h7"/>
+                <path d="m11 25 3 3 6-7"/>
+              </g>
+              <text class="node-label" x="62" y="66" text-anchor="middle">SERVEUR</text>
+              <text class="node-caption" x="62" y="80" text-anchor="middle">Ed25519 · AES-GCM</text>
+            </g>
+
+            <g transform="translate(177 218)">
+              <rect class="diagram-chip" x="0" y="0" width="74" height="21" rx="10"/>
+              <text class="diagram-chip-text" x="37" y="14" text-anchor="middle">SIGNATURE</text>
+            </g>
+            <g transform="translate(263 218)">
+              <rect class="diagram-chip" x="0" y="0" width="72" height="21" rx="10"/>
+              <text class="diagram-chip-text" x="36" y="14" text-anchor="middle">TRANSCRIPT</text>
+            </g>
+            <g transform="translate(347 218)">
+              <rect class="diagram-chip" x="0" y="0" width="76" height="21" rx="10"/>
+              <text class="diagram-chip-text" x="38" y="14" text-anchor="middle">FINISHED</text>
+            </g>
+            <text x="284" y="262" text-anchor="middle" fill="#8fac98" font-size="9" font-family="Inter,system-ui,sans-serif">FLUX LOCAL · SOCKET TCP · LABORATOIRE UNIQUEMENT</text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Résumé du laboratoire">
+        <div class="stat-card">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></div>
+          <div><div class="stat-value" id="stat-tests">10</div><div class="stat-label">tests automatisés</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18m0-18 7 4v8l-7 4-7-4V7l7-4Z"/><path d="m9 12 2 2 4-5"/></svg></div>
+          <div><div class="stat-value" id="stat-passed">—</div><div class="stat-label">tests réussis cette session</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div><div class="stat-value" id="stat-duration">—</div><div class="stat-label">durée du dernier run</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <div><div class="stat-value">127.0.0.1</div><div class="stat-label">portée réseau locale</div></div>
+        </div>
+      </section>
+
+      <section id="concepts">
+        <div class="section-heading">
+          <div><h2>Tests & notions</h2><p>Choisissez une notion pour lancer son test ciblé.</p></div>
+          <button class="text-link" id="reset-filters">Voir tous les tests</button>
+        </div>
+        <div class="section-head-row">
+          <div class="filters" id="filters" role="group" aria-label="Filtrer les tests"></div>
+          <button class="suite-button" id="run-suite">▶&nbsp; Suite complète · 13 tests</button>
+        </div>
+        <div class="jobs-grid" id="jobs-grid" aria-live="polite"></div>
+      </section>
+
+      <section id="console" class="console-card" aria-label="Console de résultats">
+        <div class="console-head">
+          <div class="console-title"><span class="terminal-dots"><i></i><i></i><i></i></span> Console du laboratoire</div>
+          <div class="console-actions">
+            <span class="console-status" id="console-status">En attente d'une exécution</span>
+            <button class="icon-button" id="clear-console" title="Effacer la console">Effacer</button>
+          </div>
+        </div>
+        <div class="console-meta" id="console-meta">tinytls@localhost:~$ prêt</div>
+        <pre id="console-output"><span class="placeholder">Choisissez une carte ou lancez la suite complète. La sortie du processus s'affichera ici.</span></pre>
+      </section>
+
+      <div class="notice"><strong>Laboratoire pédagogique :</strong> TinyTLS n'est pas compatible avec TLS réel. Les démonstrations MITM et nonce sont contrôlées et destinées uniquement à l'apprentissage. Le tableau de bord écoute sur localhost seulement.</div>
+      <footer class="footer">TinyTLS Lab · Apprendre en construisant, attaquant et corrigeant.</footer>
+    </main>
+  </div>
+
+  <script>
+    const jobsGrid = document.getElementById("jobs-grid");
+    const filters = document.getElementById("filters");
+    const consoleOutput = document.getElementById("console-output");
+    const consoleMeta = document.getElementById("console-meta");
+    const consoleStatus = document.getElementById("console-status");
+    const filterNames = ["Tous", "Crypto", "Protocole", "Attaques", "Interface", "Démonstrations"];
+    let jobs = [];
+    let activeFilter = "Tous";
+    let busy = false;
+    let passedThisSession = 0;
+    const testCount = 13;
+
+    const icons = {
+      "Crypto": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>',
+      "Protocole": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5h14v5H5zM5 14h14v5H5zM8 7.5h.01M8 16.5h.01M12 10v4"/></svg>',
+      "Attaques": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 3.5 7.5 12 12l8.5-4.5L12 3Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5"/></svg>',
+      "Interface": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m7 8-4 4 4 4m10-8 4 4-4 4M14 5l-4 14"/></svg>',
+      "Démonstrations": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"/></svg>',
+      "Tout tester": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 12 4 4L19 6"/></svg>'
+    };
+
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function renderFilters() {
+      filters.replaceChildren();
+      for (const name of filterNames) {
+        const button = makeElement("button", `filter-button${activeFilter === name ? " active" : ""}`, name);
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(activeFilter === name));
+        button.addEventListener("click", () => {
+          activeFilter = name;
+          renderFilters();
+          renderJobs();
+        });
+        filters.append(button);
+      }
+    }
+
+    function renderJobs() {
+      jobsGrid.replaceChildren();
+      const visibleJobs = jobs.filter(job => {
+        if (job.kind === "suite") return false;
+        return activeFilter === "Tous" || job.category === activeFilter;
+      });
+      for (const job of visibleJobs) {
+        const card = makeElement("article", "job-card");
+        card.dataset.jobId = job.id;
+        const top = makeElement("div", "job-top");
+        const symbol = makeElement("div", "job-symbol");
+        symbol.innerHTML = icons[job.category] || icons["Tout tester"];
+        const status = makeElement("span", "job-status", "Prêt");
+        status.dataset.status = "true";
+        top.append(symbol, status);
+        const title = makeElement("h3", "", job.title);
+        const description = makeElement("p", "", job.description);
+        const concept = makeElement("span", "concept", job.concept);
+        const bottom = makeElement("div", "job-bottom");
+        bottom.append(makeElement("span", "category-label", job.category));
+        const button = makeElement("button", "run-button", "Lancer");
+        button.type = "button";
+        button.append(document.createTextNode(" "));
+        const play = document.createElement("span");
+        play.textContent = "→";
+        button.append(play);
+        button.addEventListener("click", () => runJob(job.id));
+        bottom.append(button);
+        card.append(top, title, description, concept, bottom);
+        jobsGrid.append(card);
+      }
+    }
+
+    function setBusy(value) {
+      busy = value;
+      document.querySelectorAll(".run-button, .suite-button, .primary-button").forEach(button => {
+        button.disabled = value;
+      });
+      consoleStatus.textContent = value ? "Exécution en cours…" : "Prêt";
+    }
+
+    async function runJob(id) {
+      if (busy) return;
+      const job = jobs.find(item => item.id === id);
+      if (!job) return;
+      setBusy(true);
+      document.getElementById("console").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      consoleMeta.textContent = `tinytls@localhost:~$ ${job.title}`;
+      consoleOutput.textContent = "Démarrage du processus local…";
+      const cardStatus = document.querySelector(`[data-job-id="${id}"] [data-status]`);
+      if (cardStatus) {
+        cardStatus.className = "job-status";
+        cardStatus.textContent = "En cours…";
+      }
+      try {
+        const response = await fetch("/api/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id })
+        });
+        const result = await response.json();
+        if (!response.ok && !result.output) throw new Error(result.error || "Échec de l'action.");
+        consoleOutput.textContent = result.output || "(Aucune sortie du processus.)";
+        consoleMeta.textContent = `tinytls@localhost:~$ ${result.command} · ${result.duration_ms} ms`;
+        consoleStatus.textContent = result.success
+          ? `Réussi · ${result.duration_ms} ms`
+          : `Échec · code ${result.exit_code ?? "timeout"}`;
+        consoleStatus.style.color = result.success ? "#b4e986" : "#f08c7d";
+        if (cardStatus) {
+          cardStatus.className = `job-status ${result.success ? "pass" : "fail"}`;
+          cardStatus.textContent = result.success ? "Réussi" : "Échec";
+        }
+        if (id === "all-tests" && result.success) {
+          passedThisSession = testCount;
+          document.getElementById("stat-passed").textContent = `${testCount}/${testCount}`;
+        } else if (job.kind === "test" && result.success) {
+          const previousStatus = cardStatus?.dataset.passed;
+          if (previousStatus !== "true") passedThisSession = Math.min(testCount, passedThisSession + 1);
+          if (cardStatus) cardStatus.dataset.passed = "true";
+          document.getElementById("stat-passed").textContent = `${passedThisSession}/${testCount}`;
+        }
+        document.getElementById("stat-duration").textContent = `${(result.duration_ms / 1000).toFixed(1)} s`;
+      } catch (error) {
+        consoleOutput.textContent = `Erreur : ${error.message}`;
+        consoleStatus.textContent = "Erreur de communication";
+        consoleStatus.style.color = "#f08c7d";
+        if (cardStatus) {
+          cardStatus.className = "job-status fail";
+          cardStatus.textContent = "Erreur";
+        }
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    document.getElementById("start-tests").addEventListener("click", () => runJob("all-tests"));
+    document.getElementById("run-suite").addEventListener("click", () => runJob("all-tests"));
+    document.getElementById("reset-filters").addEventListener("click", () => {
+      activeFilter = "Tous";
+      renderFilters();
+      renderJobs();
+    });
+    document.getElementById("clear-console").addEventListener("click", () => {
+      consoleOutput.textContent = "Console effacée. Lancez un test ou une démonstration.";
+      consoleMeta.textContent = "tinytls@localhost:~$ prêt";
+      consoleStatus.textContent = "En attente d'une exécution";
+      consoleStatus.style.color = "";
+    });
+    document.querySelectorAll("[data-scroll]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.getElementById(button.dataset.scroll).scrollIntoView({ behavior: "smooth" });
+        document.querySelectorAll(".nav-button").forEach(item => item.classList.toggle("active", item.dataset.scroll === button.dataset.scroll));
+      });
+    });
+
+    fetch("/api/catalog")
+      .then(response => {
+        if (!response.ok) throw new Error("Impossible de charger le catalogue.");
+        return response.json();
+      })
+      .then(data => {
+        jobs = data.jobs;
+        document.getElementById("stat-tests").textContent = String(jobs.filter(job => job.kind === "test").length);
+        renderFilters();
+        renderJobs();
+      })
+      .catch(error => {
+        consoleOutput.textContent = `Erreur : ${error.message}`;
+        consoleStatus.textContent = "Catalogue indisponible";
+      });
+  </script>
+</body>
+</html>

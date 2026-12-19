@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420">
+<style>text { font: 14px sans-serif; } .axis { stroke: #333; } .series { fill: none; stroke: #1565c0; stroke-width: 3; } circle { fill: #1565c0; }</style>
+<text x="360" y="28" text-anchor="middle">TinyTLS loopback — RTT médiane</text>
+<text x="20" y="210" transform="rotate(-90 20 210)" text-anchor="middle">millisecondes</text>
+<line x1="72" y1="348.0" x2="648" y2="348.0" stroke="#ddd"/><text x="64" y="353.0" text-anchor="end">0.0</text><line x1="72" y1="279.0" x2="648" y2="279.0" stroke="#ddd"/><text x="64" y="284.0" text-anchor="end">3.7</text><line x1="72" y1="210.0" x2="648" y2="210.0" stroke="#ddd"/><text x="64" y="215.0" text-anchor="end">7.3</text><line x1="72" y1="141.0" x2="648" y2="141.0" stroke="#ddd"/><text x="64" y="146.0" text-anchor="end">11.0</text><line x1="72" y1="72.0" x2="648" y2="72.0" stroke="#ddd"/><text x="64" y="77.0" text-anchor="end">14.6</text>
+<line class="axis" x1="72" y1="348" x2="648" y2="348"/>
+<line class="axis" x1="72" y1="72" x2="72" y2="348"/>
+<path class="series" d="M 72.0 278.5 L 360.0 278.4 L 648.0 72.0"/><text x="72.0" y="372" text-anchor="middle">64 B</text><circle cx="72.0" cy="278.5" r="5"/><text x="360.0" y="372" text-anchor="middle">1024 B</text><circle cx="360.0" cy="278.4" r="5"/><text x="648.0" y="372" text-anchor="middle">16384 B</text><circle cx="648.0" cy="72.0" r="5"/>
+</svg>
